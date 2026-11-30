@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Systems — Interactive Teaching Lab</title>
+<style>
+:root{--navy:#172b4d;--blue:#2457d6;--cyan:#dff5ff;--green:#e7f7ed;--gold:#fff3d6;--line:#d7e1ee;--ink:#17233b;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#14264b,#285bd8);color:#fff;padding:32px 20px}header>div,main{max-width:1120px;margin:auto}h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12;margin:0 0 8px}header p{margin:0;color:#e3eaff}
+main{padding:22px 16px 50px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #1c31500a}
+h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.03rem;margin:14px 0 7px}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:.9rem;margin-bottom:5px}
+.controls{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}input,select,button{font:inherit;border:1px solid #c7d3e2;border-radius:10px;padding:11px 12px}input,select{width:100%;background:#fff;color:var(--ink)}button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:750;cursor:pointer}button:hover{filter:brightness(.95)}
+.error{display:none;background:#fff0ef;color:#a32118;padding:10px;border-radius:9px;margin-top:12px}
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.result{padding:13px;border:1px solid var(--line);border-radius:12px;background:#f6f8fc;min-width:0}.result small{display:block;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.04em}.result strong{display:block;font-size:1.35rem;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.conversion{border:1px solid var(--line);border-radius:13px;overflow:hidden}.conversion header{padding:12px 14px;background:#edf2ff;color:var(--navy)}.conversion header h3{margin:5px 0 0}.body{padding:14px}.answer{font-size:1.45rem;font-weight:850;color:#1949bd;overflow-wrap:anywhere}.tag{display:inline-block;background:#e6edff;color:#2149ad;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:750}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}th,td{border:1px solid var(--line);padding:8px;text-align:center}th{background:#edf4fb}td.left,th.left{text-align:left}.place-table th{background:#e5f7ff}.place-table td{font-weight:700}.place-table .digit{background:#e7f7ed;font-size:1.12rem;color:#17633b}.stepbox{background:#f6f8fc;border-radius:10px;padding:11px;margin:9px 0}.math{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.step-line{padding:7px 10px;border-left:3px solid #83b9e8;margin:6px 0;background:#f8fbff}.remainder{color:#17633b;font-weight:800}.subtraction{background:#f0f9ff;border:1px solid #c6e7f7;border-radius:10px;padding:12px;margin:8px 0}
+.tipgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tip{padding:13px;border-radius:11px;background:#f4f7fb}.tip:nth-child(2){background:var(--cyan)}.tip:nth-child(3){background:var(--green)}.tip:nth-child(4){background:var(--gold)}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}summary{font-weight:750;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 15px 25px}
+@media(max-width:760px){.controls{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,1fr)}.grid,.tipgrid{grid-template-columns:1fr}.card{padding:15px}table{font-size:.82rem}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header><div><h1>Number Systems<br>Interactive Teaching Lab</h1><p>Explore number conversions with clear explanations, worked calculations, place-value tables, division and the place-value subtraction method.</p></div></header>
+<main>
+<section class="card">
+<h2>1. Enter a number</h2>
+<div class="controls">
+<div><label for="number">Number to convert</label><input id="number" value="725" spellcheck="false" autocomplete="off"></div>
+<div><label for="base">Original number system</label><select id="base"><option value="10">Decimal (base 10)</option><option value="2">Binary (base 2)</option><option value="8">Octal (base 8)</option><option value="16">Hexadecimal (base 16)</option></select></div>
+<button id="go">Convert</button>
+</div>
+<p class="muted">Enter whole numbers. Hexadecimal digits A–F are accepted. Optional prefixes 0b, 0o and 0x are supported.</p>
+<div class="error" id="error"></div>
+</section>
+<section class="card">
+<h2>2. Equivalent values</h2>
+<div class="results">
+<div class="result"><small>Decimal · base 10</small><strong id="v10">725</strong></div>
+<div class="result"><small>Binary · base 2</small><strong id="v2">1011010101</strong></div>
+<div class="result"><small>Octal · base 8</small><strong id="v8">1325</strong></div>
+<div class="result"><small>Hexadecimal · base 16</small><strong id="v16">2D5</strong></div>
+</div>
+</section>
+<section class="card">
+<h2>3. Decimal to another base — two methods</h2>
+<p class="muted">The subtraction method below follows the place-value approach in your example: choose the largest power of the target base, find how many times it fits, subtract that multiple, and continue to the next place value.</p>
+<div class="grid" id="decimalMethods"></div>
+</section>
+<section class="card">
+<h2>4. Other conversion explanations</h2>
+<p class="muted">The panels below are generated for the selected input system and explain each requested conversion.</p>
+<div class="grid" id="otherConversions"></div>
+</section>
+<section class="card">
+<h2>5. Important rules for students</h2>
+<div class="tipgrid">
+<div class="tip"><b>What is a base?</b><br>Binary uses 0–1; octal uses 0–7; decimal uses 0–9; hexadecimal uses 0–9 and A–F.</div>
+<div class="tip"><b>Place values</b><br>From right to left, positions represent base⁰, base¹, base², and so on.</div>
+<div class="tip"><b>Division method</b><br>Divide by the target base repeatedly. Record each remainder and read the remainders from bottom to top.</div>
+<div class="tip"><b>Binary grouping</b><br>Group bits in threes for octal and fours for hexadecimal. Add zeros at the left to complete a group.</div>
+</div>
+<details><summary>Hexadecimal digit reference</summary><p class="math">Decimal: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15<br>Hex: &nbsp;&nbsp;&nbsp;&nbsp; 0 1 2 3 4 5 6 7 8 9 A B C D E F</p></details>
+<details><summary>Why can a hexadecimal digit represent four binary bits?</summary><p>Four binary bits have 16 possible patterns (0000 through 1111), matching the 16 symbols used in hexadecimal.</p></details>
+</section>
+</main>
+<footer>Interactive Number Systems Learning Resource · Works offline in a modern browser · Supports non-negative whole numbers</footer>
+<script>
+const $=id=>document.getElementById(id), chars="0123456789ABCDEF", labels={2:"Binary",8:"Octal",10:"Decimal",16:"Hexadecimal"};
+function parse(raw,b){let s=raw.trim().replace(/\s/g,"").toUpperCase(),p={2:"0B",8:"0O",16:"0X"};if(p[b]&&s.startsWith(p[b]))s=s.slice(2);if(!s)throw Error("Please enter a number.");let n=0n;for(let c of s){let d=chars.indexOf(c);if(d<0||d>=b)throw Error("Invalid digit '"+c+"' for "+labels[b]+".");n=n*BigInt(b)+BigInt(d)}return n}
+function base(n,b){if(n===0n)return"0";let s="";while(n){s=chars[Number(n%BigInt(b))]+s;n/=BigInt(b)}return s}
+function card(from,to,title,content){return `<article class="conversion"><header><span class="tag">${labels[from]} → ${labels[to]}</span><h3>${title}</h3></header><div class="body">${content}</div></article>`}
+function division(n,b){if(n===0n)return"<p>Zero is written as 0 in every base.</p>";let x=n,rows=[],i=1;while(x){let q=x/BigInt(b),r=x%BigInt(b);rows.push(`<tr><td>${i++}</td><td>${x}</td><td>${b}</td><td>${q}</td><td class="remainder">${chars[Number(r)]}${r>=10n?" ("+r+")":""}</td></tr>`);x=q}return `<p>Divide by ${b} repeatedly. Each remainder gives one digit. Read the remainder column from bottom to top.</p><table><tr><th>Step</th><th>Current number</th><th>÷ base</th><th>Quotient</th><th>Remainder</th></tr>${rows.join("")}</table>`}
+function subtraction(n,b){
+ if(n===0n)return"<p>Zero is represented as 0 in every base. Its digit is 0.</p>";
+ let powers=[],p=1n;while(p*BigInt(b)<=n)p*=BigInt(b);while(p>=1n){powers.push(p);p/=BigInt(b)}
+ let rem=n,rows=[],details=[];
+ for(let place of powers){let count=rem/place,after=rem-count*place;rows.push(`<tr><td>${place}</td><td>${count}</td><td class="digit">${chars[Number(count)]}</td><td>${rem}</td><td>${count} × ${place} = ${count*place}; ${rem} − ${count*place} = ${after}</td><td>${after}</td></tr>`);details.push(`<div class="step-line"><b>Place value ${place}:</b> ${place} fits into ${rem} exactly ${count} time(s).<br>Subtract: ${rem} − (${count} × ${place}) = <b>${after}</b>. Write digit <b>${chars[Number(count)]}</b>.</div>`);rem=after}
+ return `<p><b>How to do it:</b> Start with the largest power of ${b} that is not greater than ${n}. Count how many times it fits (0 to ${b-1}), subtract that multiple, then move to the next smaller power.</p><table class="place-table"><tr><th>Place value</th><th>How many fit?</th><th>Digit written</th><th>Value before</th><th>Subtraction calculation</th><th>Remainder after</th></tr>${rows.join("")}</table><div class="stepbox"><b>Step-by-step subtraction</b>${details.join("")}</div><div class="subtraction"><b>Read the digits from left to right:</b> <span class="answer">${base(n,b)}<sub>(${b})</sub></span></div>`;
+}
+function positional(s,b){let terms=[],sum=0n;[...s].reverse().forEach((c,i)=>{let d=chars.indexOf(c),v=BigInt(d)*BigInt(b)**BigInt(i);sum+=v;terms.push(`${d} × ${b}^${i} = ${v}`)});return `<p>Multiply every digit by its positional weight. The rightmost position is 0.</p><div class="stepbox math">${terms.join("<br>")}<br><b>Sum = ${sum}</b></div>`}
+function groups(s,size,to){let pad=s.padStart(Math.ceil(s.length/size)*size,"0"),a=pad.match(new RegExp(`.{${size}}`,"g")),out=a.map(x=>parseInt(x,2).toString(to).toUpperCase());return `<p>Group bits from right to left in blocks of ${size}. A zero was added on the left if needed.</p><div class="stepbox math">Original: ${s}<br>Padded: ${pad}<br>Groups: ${a.join(" | ")}<br>Convert: ${a.map((x,i)=>x+"₂ = "+out[i]).join(" | ")}<br><b>Result: ${out.join("")}</b></div>`}
+function run(){let b=+$("base").value;try{let n=parse($("number").value,b),v={};[2,8,10,16].forEach(k=>v[k]=base(n,k));$("error").style.display="none";$("v2").textContent=v[2];$("v8").textContent=v[8];$("v10").textContent=v[10];$("v16").textContent=v[16];
+ let dm=[];if(b===10){for(let t of [16,8,2]){dm.push(card(10,t,"Method 1 — Repeated division",division(n,t)));dm.push(card(10,t,"Method 2 — Place-value subtraction",subtraction(n,t)))}}else{for(let t of [16,8,2]){if(t!==b){dm.push(card(10,t,"Place-value subtraction (decimal equivalent)",subtraction(n,t)))}}}
+ $("decimalMethods").innerHTML=dm.join("");
+ let order={10:[16,8,2],2:[16,10,8],8:[16,10,2],16:[2,10,8]}[b],other=[];
+ for(let t of order){let body,title;if(t===10){body=positional(v[b],b);title="Positional-weight expansion"}else if(b===2&&t===16){body=groups(v[2],4,16);title="Group binary digits in fours"}else if(b===2&&t===8){body=groups(v[2],3,8);title="Group binary digits in threes"}else if(t===2){let width=b===16?4:3,parts=[...v[b]].map(c=>parseInt(c,16).toString(2).padStart(width,"0"));body=`<p>Convert each ${labels[b]} digit separately: ${width} binary bits per digit.</p><div class="stepbox math">${[...v[b]].map((c,i)=>c+" → "+parts[i]).join("<br>")}<br><b>Joined binary: ${parts.join("")}</b></div>`;title="Digit-by-digit binary conversion"}else{body=positional(v[b],b)+"<h3>Then convert decimal to target base</h3>"+division(n,t);title="Two-stage conversion via decimal"}other.push(card(b,t,title,`<div class="answer">${v[t]}<sub>(${t})</sub></div>${body}`))}
+ $("otherConversions").innerHTML=other.join("");
+}catch(e){$("error").textContent=e.message;$("error").style.display="block";$("decimalMethods").innerHTML="";$("otherConversions").innerHTML="";["v2","v8","v10","v16"].forEach(x=>$(x).textContent="—")}}
+$("go").addEventListener("click",run);$("number").addEventListener("keydown",e=>{if(e.key==="Enter")run()});$("base").addEventListener("change",run);run();
+</script>
+</body></html>
